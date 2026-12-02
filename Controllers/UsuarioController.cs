@@ -205,5 +205,41 @@ namespace Bibliotec_MVC.Controllers
             // Processar o cadastro do usuário
             return RedirectToAction("Index");
         }
+
+        [HttpGet]
+
+        public async Task<IActionResult> Index(string? busca, int? idCurso, string? tipoUsuario, bool excluido)
+        {
+            // Cria a consulta inicial para buscar os usuários no banco de dados, incluindo as informações relacionadas de Aluno e Administrador. A consulta é construída usando o Entity Framework Core, que permite realizar consultas em bancos de dados relacionais de forma mais intuitiva e orientada a objetos.
+            var consulta = _context.Usuario
+            .Include(u => u.Aluno)
+            .ThenInclude(a => a!.IdCursoNavigation)
+            .Include(u => u.Administrador)
+            .AsQueryable();
+
+            if(!string.IsNullOrWhiteSpace(busca))
+            {
+                consulta = consulta.Where(u => u.Nome.Contains(busca) || u.Email.Contains(busca) || (u.Aluno != null && u.Aluno.IdCursoNavigation.Nome.Contains(busca)));
+            }
+
+            if (idCurso.HasValue)
+            {
+                consulta = consulta.Where(u => u.Aluno != null && u.Aluno.IdCurso == idCurso.Value);
+            }
+
+            await CarregarCursos();
+
+            ViewBag.Busca = busca;
+            ViewBag.IdCurso = idCurso;
+            ViewBag.TipoUsuario = tipoUsuario;
+            ViewBag.Excluido = excluido;
+
+            var usuarios = await consulta
+            .OrderBy(u => u.Nome)
+            .ToListAsync();
+
+            return View(usuarios);
+        }
+
     }
 }
