@@ -101,32 +101,35 @@
                     <!-- STATUS -->
                     <div class="area-status">
 
-                        <span class="status-usuario ativo">@if(usuario.Excluido == true)
-                        {
-                            <span class="status-usuario inativo">Inativo</span>
-                        }
-                        else
-                        {
-                            <span class="status-usuario ativo">Ativo</span>
-                        }</span>
+                       @if(usuario.Excluido == true)
+                    {
+                        <span class="status-usuario inativo">Inativo</span>
+                    }
+                    else
+                    {
+                        <span class="status-usuario ativo">Ativo</span>
+                    }
+                       
 
                     </div>
 
                     <!-- AÇÕES -->
                     <div class="acoes-usuario">
 
-                        <a asp-controller="Usuario" asp-action="Editar" class="botao-acao botao-editar">
+                        <a asp-controller="Usuario" asp-action="Editar" class="botao-acao botao-editar"
+                            asp-route-id="@usuario.IdUsuario" disabled="@(usuario.Excluido == true)">
                             <i class="fa-solid fa-pen-to-square"></i>
                         </a>
 
-                        <form asp-controller="Usuario" asp-action="Excluir" method="post">
+                        <form asp-controller="Usuario" asp-action="Excluir" method="post"
+                        asp-route-id="@usuario.IdUsuario">
 
-                            <input type="hidden" name="id" value="@usuario.IdUsuario">
+                            @* <input type="hidden" name="id" value="@usuario.IdUsuario"> *@
 
-                            <button type="submit" class="botao-acao botao-excluir">
+                            <button type="submit" class="botao-acao botao-excluir" disabled="@(usuario.Excluido == true)" 
+                            onclick="return confirm('Deseja realmente excluir este usuário?')">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
-
                         </form>
 
                     </div>
